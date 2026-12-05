@@ -26,16 +26,24 @@ const MUSCLE_DE: Record<Muscle, string> = {
 /** Ausführung, Muskeln und Bewegungsablauf einer Übung */
 export default function ExerciseInfo({ name, onClose }: { name: string; onClose: () => void }) {
   const info = EXERCISE_INFO[name]
-  const [frame, setFrame] = useState(0)
   const [imgOk, setImgOk] = useState(true)
+  const [loaded, setLoaded] = useState(0)
+  const [playing, setPlaying] = useState(true)
+  const [original, setOriginal] = useState(false)
   const frames = info?.frames ?? 0
+  const ready = loaded >= frames
 
-  // Start- und Endposition im Wechsel = Mini-Video des Bewegungsablaufs
+  // Beide Bilder vorladen, damit die Überblendung ohne Ruckler startet
   useEffect(() => {
-    if (frames < 2) return
-    const t = setInterval(() => setFrame((f) => (f + 1) % frames), 1100)
-    return () => clearInterval(t)
-  }, [frames])
+    if (!info?.img || !frames) return
+    let n = 0
+    for (let i = 0; i < frames; i++) {
+      const img = new Image()
+      img.onload = () => setLoaded(++n)
+      img.onerror = () => setImgOk(false)
+      img.src = `${IMG_BASE}/${info.img}/${i}.jpg`
+    }
+  }, [info?.img, frames])
 
   return (
     <div className="overlay" onClick={onClose}>
@@ -53,21 +61,43 @@ export default function ExerciseInfo({ name, onClose }: { name: string; onClose:
         ) : (
           <>
             {info.img && imgOk && (
-              <div className="ex-anim">
-                {Array.from({ length: frames }, (_, i) => (
-                  <img
-                    key={i}
-                    src={`${IMG_BASE}/${info.img}/${i}.jpg`}
-                    alt={i === 0 ? 'Startposition' : 'Endposition'}
-                    className={i === frame ? 'on' : ''}
-                    onError={() => setImgOk(false)}
-                    loading="lazy"
-                  />
-                ))}
-                {frames > 1 && (
-                  <span className="ex-anim-label">{frame === 0 ? 'Start' : 'Ende'}</span>
-                )}
-              </div>
+              <>
+                {/* Duoton-Filter: Foto im Farbton der App (dunkle Schatten, warme Rottöne, helle Lichter) */}
+                <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
+                  <filter id="fk-duotone" colorInterpolationFilters="sRGB">
+                    <feColorMatrix type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 1 0" />
+                    <feComponentTransfer>
+                      <feFuncR type="table" tableValues="0.05 0.3 0.68 0.93 0.99" />
+                      <feFuncG type="table" tableValues="0.055 0.16 0.42 0.82 0.96" />
+                      <feFuncB type="table" tableValues="0.07 0.19 0.44 0.8 0.95" />
+                    </feComponentTransfer>
+                  </filter>
+                </svg>
+                <div
+                  className={`ex-anim ${ready ? 'ready' : 'loading'} ${playing ? '' : 'paused'} ${original ? 'original' : ''} ${frames > 1 ? 'multi' : ''}`}
+                  onClick={() => setPlaying(!playing)}
+                >
+                  {Array.from({ length: frames }, (_, i) => (
+                    <img key={i} src={`${IMG_BASE}/${info.img}/${i}.jpg`} alt={i === 0 ? 'Startposition' : 'Endposition'} className={`f${i}`} />
+                  ))}
+                  {frames > 1 && (
+                    <>
+                      <span className="ex-anim-label l0">Start</span>
+                      <span className="ex-anim-label l1">Ende</span>
+                      <span className="ex-anim-play">{playing ? '❚❚' : '▶'}</span>
+                      <span className="ex-anim-track">
+                        <span />
+                      </span>
+                    </>
+                  )}
+                </div>
+                <div className="ex-anim-tools">
+                  <span className="muted small">{frames > 1 ? 'Tippen zum Anhalten' : 'Endposition'}</span>
+                  <button className="ghost small" onClick={() => setOriginal(!original)}>
+                    {original ? 'Stil-Ansicht' : 'Originalfoto'}
+                  </button>
+                </div>
+              </>
             )}
 
             <div className="muscle-block">

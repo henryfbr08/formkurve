@@ -2366,3 +2366,259 @@ ol.cues {
 ol.cues li {
   margin: 5px 0;
 }
+
+/* ---------- Bewegungsablauf v2: im Stil der Muskelkarte, flüssig ---------- */
+.ex-anim {
+  --cycle: 2.8s;
+  background: radial-gradient(120% 90% at 50% 40%, #1f2230, #0d0e13 75%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 0 0 1px rgba(255, 77, 94, 0.08) inset, 0 18px 40px -20px rgba(255, 77, 94, 0.45);
+  cursor: pointer;
+  aspect-ratio: 4 / 3;
+}
+
+/* Lichtschein hinter der Figur, wie bei der Kalorienkarte */
+.ex-anim::before {
+  content: '';
+  position: absolute;
+  inset: 15% 20%;
+  background: radial-gradient(circle, rgba(255, 77, 94, 0.22), transparent 70%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.ex-anim img {
+  z-index: 1;
+  opacity: 0;
+  transition: none;
+  filter: url(#fk-duotone) contrast(1.08);
+  object-fit: contain;
+  padding: 4%;
+}
+
+.ex-anim.original {
+  background: #fff;
+}
+
+.ex-anim.original::before {
+  display: none;
+}
+
+.ex-anim.original img {
+  filter: none;
+  padding: 0;
+}
+
+/* Ladezustand: sanfter Schimmer statt leerem Kasten */
+.ex-anim.loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.06) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Einzelbild */
+.ex-anim.ready img.f0 {
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+
+/* Zwei Bilder: dauerhafte, weiche Hin-und-her-Überblendung mit leichtem Zoom */
+.ex-anim.ready.multi img {
+  animation-duration: var(--cycle);
+  animation-iteration-count: infinite;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+.ex-anim.ready.multi img.f0 {
+  animation-name: ex-f0;
+}
+
+.ex-anim.ready.multi img.f1 {
+  animation-name: ex-f1;
+}
+
+@keyframes ex-f0 {
+  0%,
+  18% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  42%,
+  68% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  92%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ex-f1 {
+  0%,
+  18% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  42%,
+  68% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+/* Beschriftung und Fortschrittsleiste laufen synchron mit */
+.ex-anim-label {
+  z-index: 2;
+  opacity: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+}
+
+.ex-anim.ready.multi .ex-anim-label {
+  animation-duration: var(--cycle);
+  animation-iteration-count: infinite;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+}
+
+.ex-anim.ready.multi .ex-anim-label.l0 {
+  animation-name: ex-f0;
+}
+
+.ex-anim.ready.multi .ex-anim-label.l1 {
+  animation-name: ex-f1;
+}
+
+.ex-anim-track {
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  right: 14px;
+  bottom: 8px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.ex-anim-track span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--grad);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.ex-anim.ready.multi .ex-anim-track span {
+  animation: ex-track var(--cycle) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes ex-track {
+  0%,
+  18% {
+    transform: scaleX(0);
+  }
+  42%,
+  68% {
+    transform: scaleX(1);
+  }
+  92%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+.ex-anim-label {
+  bottom: 18px;
+}
+
+.ex-anim-play {
+  position: absolute;
+  z-index: 2;
+  right: 10px;
+  top: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  opacity: 0.75;
+}
+
+/* Pause: alles einfrieren */
+.ex-anim.paused img,
+.ex-anim.paused .ex-anim-label,
+.ex-anim.paused .ex-anim-track span {
+  animation-play-state: paused !important;
+}
+
+.ex-anim-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 2px 0 8px;
+}
+
+/* Muskelkarte bekommt den gleichen Rahmen wie der Bewegungsablauf */
+.muscle-block {
+  background: radial-gradient(120% 90% at 30% 40%, #1f2230, #0d0e13 75%);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 10px 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex-anim.ready.multi img.f0 {
+    animation: none !important;
+    opacity: 1;
+  }
+}
+
+/* Duoton statt Negativ: Bild füllt den Rahmen, Ränder laufen ins Dunkle aus */
+.ex-anim img {
+  padding: 0;
+  object-fit: cover;
+  filter: url(#fk-duotone) contrast(1.05) saturate(1.1);
+}
+
+.ex-anim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(130% 100% at 50% 45%, transparent 55%, rgba(10, 11, 15, 0.85) 100%),
+    linear-gradient(180deg, transparent 70%, rgba(10, 11, 15, 0.75));
+}
+
+.ex-anim.original::after {
+  background: linear-gradient(180deg, transparent 75%, rgba(0, 0, 0, 0.35));
+}
+
+.ex-anim.original img {
+  object-fit: contain;
+}
