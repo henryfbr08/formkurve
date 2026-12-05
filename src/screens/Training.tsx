@@ -6,10 +6,16 @@ import { lastSets } from '../lib/stats'
 import { findWorkout, getSchedule, getWorkouts, slug } from '../lib/plan'
 import { WORKOUTS, type Exercise, type Workout } from '../data/training'
 
-const NEW_LEGS = WORKOUTS.find((w) => w.id === 'legs')!
+/** Einheiten, die überarbeitet wurden. Wer einen eigenen Plan hat, kann sie gezielt übernehmen. */
+const UPDATED: { id: string; label: string; day: number }[] = [
+  { id: 'legs', label: 'Beintag fürs Laufen', day: 3 },
+  { id: 'stabi', label: 'Calisthenics (statt Stabilität)', day: 6 },
+]
+const latest = (id: string) => WORKOUTS.find((w) => w.id === id)!
 import { EXERCISE_LIBRARY } from '../data/exercises'
 import { TEMPLATES, type PlanTemplate } from '../data/templates'
 import { IconEdit, IconPlus, IconTimer } from '../Icons'
+import ExerciseInfo from './ExerciseInfo'
 import { bestSet, isRecord, muscleRecovery, plannedSetsPerMuscle, suggestNext } from '../lib/insights'
 
 const isMobilityName = (n: string) => EXERCISE_LIBRARY.find((g) => g.group === 'Mobility')!.names.includes(n)
@@ -152,6 +158,7 @@ export default function Training() {
 
   const [tplOpen, setTplOpen] = useState<string | null>(null)
   const [sheet, setSheet] = useState<'splits' | 'own' | null>(null)
+  const [info, setInfo] = useState<string | null>(null)
 
   function applyTemplate(t: PlanTemplate) {
     update((d) => {
@@ -165,23 +172,30 @@ export default function Training() {
     setEditing(false)
   }
 
-  /* Eigener Plan mit altem Beintag? → nur den Beintag austauschen, Rest bleibt */
-  const ownLegs = data.plan?.find((w) => w.id === 'legs')
-  const legsOutdated = !!data.plan && (!ownLegs || JSON.stringify(ownLegs.exercises) !== JSON.stringify(NEW_LEGS.exercises))
+  /* Eigener Plan mit alten Versionen? → nur diese Einheiten austauschen, Rest bleibt */
+  const outdated = data.plan
+    ? UPDATED.filter((u) => {
+        const own = data.plan!.find((w) => w.id === u.id)
+        return !own || JSON.stringify(own.exercises) !== JSON.stringify(latest(u.id).exercises)
+      })
+    : []
+  const legsOutdated = outdated.length > 0
 
   function applyNewLegDay() {
     update((d) => {
       const plan: Workout[] = structuredClone(getWorkouts(d))
-      const i = plan.findIndex((w) => w.id === 'legs')
-      if (i >= 0) plan[i] = structuredClone(NEW_LEGS)
-      else plan.push(structuredClone(NEW_LEGS))
-      d.plan = plan
       const sch = { ...getSchedule(d) }
-      if (!Object.values(sch).includes('legs')) sch[3] = 'legs'
+      for (const u of outdated) {
+        const i = plan.findIndex((w) => w.id === u.id)
+        if (i >= 0) plan[i] = structuredClone(latest(u.id))
+        else plan.push(structuredClone(latest(u.id)))
+        if (!Object.values(sch).includes(u.id)) sch[u.day] = u.id
+      }
+      d.plan = plan
       d.schedule = sch
       return d
     })
-    changeWorkout('legs')
+    changeWorkout(outdated[0]?.id ?? workoutId)
   }
 
   const activeTemplate = TEMPLATES.find(
@@ -239,6 +253,7 @@ export default function Training() {
       )}
 
       {picker && <ExercisePicker onPick={pick} onClose={() => setPicker(null)} />}
+      {info && <ExerciseInfo name={info} onClose={() => setInfo(null)} />}
 
       {sheet && (
         <div className="overlay" onClick={() => setSheet(null)}>
@@ -306,7 +321,7 @@ export default function Training() {
               <div className="sheet-body">
                 {legsOutdated && (
                   <button className="soft wide" onClick={() => { applyNewLegDay(); setSheet(null) }}>
-                    Neuen Beintag (fürs Laufen) übernehmen
+                    Überarbeitete Einheiten übernehmen ({outdated.map((u) => u.label).join(', ')})
                   </button>
                 )}
                 <h3>Meine Einheiten</h3>
@@ -407,9 +422,10 @@ export default function Training() {
                   Messart
                   <select
                     value={ex.mode ?? 'weight'}
-                    onChange={(e) => patchExercise(i, { mode: e.target.value === 'weight' ? undefined : (e.target.value as 'reps' | 'sec') })}
+                    onChange={(e) => patchExercise(i, { mode: e.target.value === 'weight' ? undefined : (e.target.value as 'bw' | 'reps' | 'sec') })}
                   >
                     <option value="weight">kg × Wdh.</option>
+                    <option value="bw">Körpergewicht (+kg)</option>
                     <option value="reps">nur Wdh.</option>
                     <option value="sec">Sekunden</option>
                   </select>
@@ -459,14 +475,18 @@ export default function Training() {
         <>
           {legsOutdated && (
             <section className="card current">
-              <h2>Neuer Beintag fürs Laufen</h2>
+              <h2>Überarbeitete Einheiten</h2>
               <p className="small">
-                In deinem eigenen Plan ist noch der alte Beintag. Mit einem Tipp tauschst du nur den Beintag aus. Alle anderen Tage und deine
-                Änderungen bleiben, wie sie sind.
+                In deinem eigenen Plan sind noch die alten Versionen. Mit einem Tipp tauschst du nur diese Einheiten aus. Alle anderen Tage und
+                deine Änderungen bleiben, wie sie sind.
               </p>
-              <p className="muted small">{NEW_LEGS.exercises.map((e) => e.name).join(', ')}</p>
+              {outdated.map((u) => (
+                <p className="muted small" key={u.id}>
+                  <strong>{u.label}:</strong> {latest(u.id).exercises.map((e) => e.name).join(', ')}
+                </p>
+              ))}
               <button className="primary wide" onClick={applyNewLegDay}>
-                Neuen Beintag übernehmen
+                Übernehmen
               </button>
             </section>
           )}
@@ -478,7 +498,12 @@ export default function Training() {
             const record = isRecord(sets[ex.id], best)
             return (
               <section className={`card ${record ? 'record' : ''}`} key={ex.id}>
-                <h2>{ex.name}</h2>
+                <button className="ex-title" onClick={() => setInfo(ex.name)}>
+                  <h2>{ex.name}</h2>
+                  <span className="info-dot" aria-label="Ausführung und Muskeln anzeigen">
+                    i
+                  </span>
+                </button>
                 {best && (
                   <p className="muted small">
                     Bestleistung: {best.kg} kg × {best.reps} ({formatShort(best.date)}) · geschätzte Maximalkraft {Math.round(best.e)} kg
@@ -503,9 +528,10 @@ export default function Training() {
                   {Array.from({ length: ex.sets }).map((_, i) => {
                     const s = sets[ex.id]?.[i]
                     const prev = last?.sets[i]
-                    const weighted = !ex.mode || ex.mode === 'weight'
+                    const bw = ex.mode === 'bw'
+                    const weighted = !ex.mode || ex.mode === 'weight' || bw
                     const unit = ex.mode === 'sec' ? 'Sek.' : 'Wdh.'
-                    const filled = s?.reps != null && (!weighted || s?.kg != null)
+                    const filled = s?.reps != null && (!weighted || bw || s?.kg != null)
                     return (
                       <div className={`set-row ${filled ? 'filled' : ''}`} key={i}>
                         <span className="set-no">{i + 1}</span>
@@ -513,11 +539,11 @@ export default function Training() {
                           <>
                             <input
                               inputMode="decimal"
-                              placeholder={sug ? `${sug.kg}` : prev?.kg != null ? `${prev.kg}` : 'kg'}
+                              placeholder={bw ? (sug?.kg ? `+${sug.kg}` : prev?.kg ? `+${prev.kg}` : '+0') : sug ? `${sug.kg}` : prev?.kg != null ? `${prev.kg}` : 'kg'}
                               value={s?.kg ?? ''}
                               onChange={(e) => setValue(ex.id, i, 'kg', e.target.value)}
                             />
-                            <span className="muted small">kg</span>
+                            <span className="muted small">{bw ? '+kg' : 'kg'}</span>
                           </>
                         )}
                         <input

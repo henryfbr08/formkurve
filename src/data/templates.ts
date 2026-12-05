@@ -135,7 +135,7 @@ export const TEMPLATES: PlanTemplate[] = [
   {
     id: 'mein-split',
     name: 'Mein Split (lauf-angepasst)',
-    days: '5× Gym + Stabi + Mobility',
+    days: '5× Gym + Calisthenics + Mobility',
     desc: 'Dein Push/Pull-Split mit neuem Beintag für Läufer. Viel Volumen für den Oberkörper, Beine gezielt fürs Laufen.',
     workouts: WORKOUTS,
     schedule: WEEK_SCHEDULE,

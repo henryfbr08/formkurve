@@ -6,8 +6,8 @@ export interface Exercise {
   repMax: number
   /** optionaler Hinweis aus der Plan-Analyse */
   hint?: string
-  /** Messart: Gewicht × Wdh. (Standard), nur Wdh. oder Sekunden halten */
-  mode?: 'weight' | 'reps' | 'sec'
+  /** Messart: Gewicht × Wdh. (Standard), Körpergewicht mit optionalem Zusatzgewicht, nur Wdh. oder Sekunden */
+  mode?: 'weight' | 'bw' | 'reps' | 'sec'
   /** Angabe gilt pro Seite */
   perSide?: boolean
 }
@@ -91,14 +91,16 @@ export const WORKOUTS: Workout[] = [
   },
   {
     id: 'stabi',
-    name: 'Stabilität',
+    name: 'Calisthenics',
     exercises: [
-      { id: 'rueckenstrecker', name: 'Rückenstrecker', sets: 3, repMin: 4, repMax: 6 },
-      { id: 'beinheben', name: 'Beinheben im Unterarmstütz', sets: 2, repMin: 8, repMax: 8 },
-      { id: 'crunch-kabel', name: 'Crunches am Kabelzug', sets: 2, repMin: 6, repMax: 8 },
-      { id: 'russian-twist', name: 'Russian Twists', sets: 2, repMin: 8, repMax: 8 },
-      { id: 'liegestuetz', name: 'Liegestütz', sets: 3, repMin: 30, repMax: 30 },
-      { id: 'klimmzuege', name: 'Klimmzüge', sets: 3, repMin: 10, repMax: 10 },
+      { id: 'cali-klimmzuege', name: 'Klimmzüge', sets: 3, repMin: 6, repMax: 10, mode: 'bw', hint: 'Schaffst du 3 × 10 sauber, häng Zusatzgewicht an (Dip-Gürtel oder Gewichtsweste).' },
+      { id: 'cali-dips', name: 'Dips', sets: 3, repMin: 8, repMax: 12, mode: 'bw', hint: 'Oberkörper leicht nach vorne = mehr Brust, aufrecht = mehr Trizeps.' },
+      { id: 'cali-inverted-rows', name: 'Rudern am Körper (Inverted Rows)', sets: 3, repMin: 8, repMax: 12, mode: 'bw', hint: 'Schwerer wird es, je flacher du liegst oder wenn die Füße erhöht sind.' },
+      { id: 'cali-liegestuetz', name: 'Liegestütz mit erhöhten Füßen', sets: 3, repMin: 10, repMax: 20, mode: 'bw' },
+      { id: 'cali-pistol-box', name: 'Einbeinige Kniebeuge an der Box', sets: 3, repMin: 6, repMax: 10, mode: 'reps', perSide: true, hint: 'Vorstufe zur Pistol Squat. Je niedriger die Box, desto schwerer.' },
+      { id: 'cali-glute-bridge', name: 'Einbeinige Glute Bridge', sets: 2, repMin: 10, repMax: 15, mode: 'reps', perSide: true, hint: 'Schont die Beine für den langen Lauf am Sonntag. Wer mehr will: Nordic Hamstring Curls über „Übung tauschen“.' },
+      { id: 'cali-beinheben', name: 'Beinheben hängend', sets: 3, repMin: 8, repMax: 12, mode: 'reps' },
+      { id: 'cali-superman', name: 'Superman', sets: 2, repMin: 10, repMax: 15, mode: 'reps', hint: 'Oben 2 Sekunden halten. Stärkt den unteren Rücken.' },
     ],
   },
 ]

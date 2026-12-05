@@ -13,6 +13,8 @@ export const EXERCISE_LIBRARY: { group: string; names: string[] }[] = [
       'Cable Flys',
       'Dips',
       'Liegestütz',
+      'Liegestütz mit erhöhten Füßen',
+      'Archer-Liegestütz',
     ],
   },
   {
@@ -30,6 +32,9 @@ export const EXERCISE_LIBRARY: { group: string; names: string[] }[] = [
       'Überzüge am Kabel',
       'Kreuzheben',
       'Rückenstrecker',
+      'Rudern am Körper (Inverted Rows)',
+      'Superman',
+      'Chin-ups (Untergriff)',
     ],
   },
   {
@@ -81,6 +86,10 @@ export const EXERCISE_LIBRARY: { group: string; names: string[] }[] = [
       'Einbeiniges Wadenheben',
       'Step-ups',
       'Seitstütz mit Beinheben',
+      'Einbeinige Kniebeuge an der Box',
+      'Einbeinige Glute Bridge',
+      'Nordic Hamstring Curls',
+      'Sprungkniebeugen',
     ],
   },
   {
@@ -106,6 +115,6 @@ export const EXERCISE_LIBRARY: { group: string; names: string[] }[] = [
   },
   {
     group: 'Bauch & Rumpf',
-    names: ['Crunches am Kabelzug', 'Beinheben im Unterarmstütz', 'Beinheben hängend', 'Russian Twists', 'Plank', 'Ab Wheel', 'Bauchmaschine'],
+    names: ['Crunches am Kabelzug', 'Beinheben im Unterarmstütz', 'Beinheben hängend', 'Russian Twists', 'Plank', 'Ab Wheel', 'Bauchmaschine', 'Hollow Body Hold', 'L-Sit'],
   },
 ]

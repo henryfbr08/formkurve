@@ -191,9 +191,21 @@ export function weekReport(data: AppData, anyDay: string) {
 /* ---------- Gewichts-Vorschlag (Idee von MCI) ---------- */
 
 export function suggestNext(
-  ex: { sets: number; repMin: number; repMax: number },
+  ex: { sets: number; repMin: number; repMax: number; mode?: string },
   last: SetEntry[] | undefined,
 ): { kg: number; text: string; up: boolean } | null {
+  if (ex.mode === 'bw') {
+    const sets = (last ?? []).filter((s) => s.reps) as { kg: number | null; reps: number }[]
+    if (!sets.length) return null
+    const extra = Math.max(0, ...sets.map((s) => s.kg ?? 0))
+    const allTop = sets.length >= ex.sets && sets.slice(0, ex.sets).every((s) => s.reps >= ex.repMax)
+    if (allTop) {
+      const next = extra + 2.5
+      return { kg: next, up: true, text: `Alle Sätze oben geschafft: +${String(next).replace('.', ',')} kg Zusatzgewicht oder eine schwerere Variante.` }
+    }
+    return { kg: extra, up: false, text: `${extra ? `+${String(extra).replace('.', ',')} kg, ` : ''}pro Satz eine Wiederholung mehr als letztes Mal (bis ${ex.repMax}).` }
+  }
+  if (ex.mode === 'reps' || ex.mode === 'sec') return null
   const done = (last ?? []).filter((s) => s.kg && s.reps) as { kg: number; reps: number }[]
   if (!done.length) return null
   const top = Math.max(...done.map((s) => s.kg))
