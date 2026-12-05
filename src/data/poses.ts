@@ -70,6 +70,7 @@ const sidePlank: Pattern = {
 const invA = line([40, 170], [168, 158])
 const invB = line([40, 170], [160, 118])
 const invertedRow: Pattern = {
+  supine: true,
   props: [floor, { t: 'bar', x1: 140, x2: 210, y: 102 }, { t: 'line', x1: 200, y1: 102, x2: 200, y2: F, w: 4 }],
   poses: [
     { ...invA, hands: [[168, 102], [172, 102]], feet: [[40, 170], [44, 170]], toe: [-70, -70], elbow: [1, 1] },
@@ -120,10 +121,12 @@ const jumpSquat: Pattern = {
 
 const bridgeA: Pose = { pelvis: [146, 172], torso: -2, hands: [[148, 175], [150, 175]], feet: [[100, 174], [104, 174]], knee: [1, 1], toe: [180, 180] }
 const gluteBridge: Pattern = {
+  supine: true,
   props: [floor],
   poses: [bridgeA, { ...bridgeA, pelvis: [146, 140], torso: 30 }],
 }
 const gluteBridge1: Pattern = {
+  supine: true,
   props: [floor],
   poses: [
     { ...bridgeA, feet: [[100, 174], [74, 160]] },
@@ -222,6 +225,7 @@ const abWheel: Pattern = {
 }
 
 const hollow: Pattern = {
+  supine: true,
   hold: true,
   props: [floor],
   poses: [
@@ -241,6 +245,7 @@ const lsit: Pattern = {
 
 const bench = { t: 'box' as const, x: 58, y: 128, w: 150, h: 10, r: 4 }
 const benchPress: Pattern = {
+  supine: true,
   props: [floor, bench, { t: 'line', x1: 80, y1: 138, x2: 80, y2: F, w: 5 }, { t: 'line', x1: 188, y1: 138, x2: 188, y2: F, w: 5 }, { t: 'barbell' }],
   poses: [
     { pelvis: [100, 122], torso: 0, hands: [[154, 66], [158, 66]], feet: [[62, 174], [66, 174]], elbow: [-1, -1], knee: [1, 1], toe: [0, 0] },

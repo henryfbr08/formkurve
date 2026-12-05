@@ -2738,3 +2738,56 @@ ol.cues li {
 .bodies polygon {
   transition: fill 0.3s;
 }
+
+/* ---------- Figur v2: realistischere Körperform ---------- */
+.fig-skin {
+  stroke: none;
+}
+
+.fig-muscle {
+  stroke: none;
+  opacity: 0.95;
+}
+
+.fig-muscle.hot {
+  opacity: 1;
+}
+
+.fig-hair {
+  fill: #3a3f4c;
+  opacity: 0.85;
+}
+
+.fig-face {
+  fill: none;
+  stroke: rgba(80, 86, 100, 0.55);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.fig-floor-fill {
+  fill: rgba(255, 255, 255, 0.025);
+}
+
+.fig-weight {
+  fill: #2c303a;
+  stroke: #6b7180;
+  stroke-width: 1.2;
+}
+
+.fig-play circle {
+  fill: rgba(0, 0, 0, 0.45);
+}
+
+.fig-play rect,
+.fig-play path {
+  fill: rgba(255, 255, 255, 0.85);
+}
+
+.fig-shade {
+  fill: rgba(18, 22, 32, 0.24);
+}
+
+.fig-shine {
+  fill: rgba(255, 255, 255, 0.2);
+}

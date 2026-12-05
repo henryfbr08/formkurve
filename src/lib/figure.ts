@@ -41,6 +41,8 @@ export interface Pattern {
   period?: number
   /** Statische Halteübung: nur leichte „Atem“-Bewegung */
   hold?: boolean
+  /** Rückenlage: Brust zeigt nach oben */
+  supine?: boolean
 }
 
 export const L = { torso: 52, neck: 13, headR: 10, upper: 30, fore: 28, thigh: 40, shin: 38, foot: 13 }
