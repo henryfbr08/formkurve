@@ -71,7 +71,8 @@ export default function FigureAnimation({
     return () => cancelAnimationFrame(raf)
   }, [playing])
 
-  const sk = solve(poseAt(pattern, time))
+  const front = pattern.view === 'front'
+  const sk = solve(poseAt(pattern, time), front ? 'front' : 'side')
   const flip = pattern.supine ? -1 : 1
   const props = pattern.props ?? []
   const floor = props.find((p) => p.t === 'floor')
@@ -162,23 +163,43 @@ export default function FigureAnimation({
             return <line key={i} x1={p.x1} y1={p.y1} x2={p.x2} y2={p.y2} strokeWidth={p.w ?? 4} className="fig-line" />
           case 'cable':
             return <line key={i} x1={hand[0]} y1={hand[1]} x2={p.x} y2={p.y} className="fig-cable" />
+          case 'footplate': {
+            const a = sk.legs[0].ankle
+            const t = sk.legs[0].toe
+            const r = (p.angle * Math.PI) / 180
+            const cx = (a[0] + t[0]) / 2 + Math.cos(r - Math.PI / 2) * 4
+            const cy = (a[1] + t[1]) / 2 + Math.sin(r - Math.PI / 2) * 4
+            return <line key={i} x1={cx - Math.cos(r) * 24} y1={cy - Math.sin(r) * 24} x2={cx + Math.cos(r) * 24} y2={cy + Math.sin(r) * 24} strokeWidth={7} className="fig-line" />
+          }
           default:
             return null
         }
       })}
 
       <g>
-        <Body sk={sk} flip={flip} primary={primary} secondary={secondary} />
+        {front ? (
+          <FrontBody sk={sk} primary={primary} secondary={secondary} />
+        ) : (
+          <Body sk={sk} flip={flip} primary={primary} secondary={secondary} />
+        )}
       </g>
 
-      {props.some((p) => p.t === 'dumbbell') &&
-        [hand2, hand].map((h, i) => (
-          <g key={i} opacity={i ? 1 : 0.55}>
+      {(props.some((p) => p.t === 'dumbbell') ? [hand2, hand] : props.some((p) => p.t === 'dumbbell1') ? [hand] : []).map((h, i, arr) => (
+          <g key={i} opacity={front || i === arr.length - 1 ? 1 : 0.55}>
             <rect x={h[0] - 9} y={h[1] - 2.2} width={18} height={4.4} rx={2} fill="url(#fgMetal)" />
             <rect x={h[0] - 12} y={h[1] - 6.5} width={5} height={13} rx={1.8} className="fig-weight" />
             <rect x={h[0] + 7} y={h[1] - 6.5} width={5} height={13} rx={1.8} className="fig-weight" />
           </g>
         ))}
+      {props.some((p) => p.t === 'smallbar') && (
+        <g>
+          <line x1={hand[0] - 13} y1={hand[1]} x2={hand[0] + 13} y2={hand[1]} stroke="url(#fgMetal)" strokeWidth={3.2} strokeLinecap="round" />
+          <rect x={hand[0] - 17} y={hand[1] - 6} width={5} height={12} rx={1.6} className="fig-weight" />
+          <rect x={hand[0] + 12} y={hand[1] - 6} width={5} height={12} rx={1.6} className="fig-weight" />
+        </g>
+      )}
+      {props.some((p) => p.t === 'grip') &&
+        [hand2, hand].map((h, i) => <rect key={i} x={h[0] - 2.5} y={h[1] - 7} width={5} height={14} rx={2.5} fill="url(#fgMetal)" opacity={front || i ? 1 : 0.55} />)}
       {props.some((p) => p.t === 'barbell') && (
         <g>
           <circle cx={hand[0]} cy={hand[1]} r={14} className="fig-weight" />
@@ -325,4 +346,134 @@ function Volume({ cv, prof, rot }: { cv: Curve; prof: Profile; rot: number }) {
       <path d={musclePath(cv, prof, rot, lit, 0.06, 0.94, 0.32)} className="fig-shine" />
     </>
   )
+}
+
+
+/* ---------- Frontansicht ---------- */
+
+const FRONT_PROF: Record<'torso' | 'upper' | 'fore' | 'thigh' | 'shin', Profile> = {
+  torso: [
+    [0, 15, 15],
+    [0.2, 14, 14],
+    [0.42, 12.2, 12.2],
+    [0.72, 15.5, 15.5],
+    [0.9, 17, 17],
+    [1, 8, 8],
+  ],
+  upper: [
+    [0, 7, 7],
+    [0.3, 5.8, 5.8],
+    [1, 4, 4],
+  ],
+  fore: [
+    [0, 4.4, 4.4],
+    [0.3, 4.8, 4.8],
+    [1, 2.9, 2.9],
+  ],
+  thigh: [
+    [0, 9, 9],
+    [0.3, 9, 8.6],
+    [0.85, 6, 6],
+    [1, 5.4, 5.4],
+  ],
+  shin: [
+    [0, 5.2, 5.2],
+    [0.3, 6.2, 6.2],
+    [0.85, 3.4, 3.4],
+    [1, 3.2, 3.2],
+  ],
+}
+
+type FrontRegion = { seg: Seg; t0: number; t1: number; band?: 'outer' | 'inner'; w?: number }
+const FRONT_REGIONS: Partial<Record<Muscle, FrontRegion[]>> = {
+  chest: [{ seg: 'torso', t0: 0.62, t1: 0.92, w: 0.82 }],
+  abdominals: [{ seg: 'torso', t0: 0.14, t1: 0.6, w: 0.45 }],
+  lats: [
+    { seg: 'torso', t0: 0.45, t1: 0.86, band: 'outer' },
+    { seg: 'torso', t0: 0.45, t1: 0.86, band: 'inner' },
+  ],
+  traps: [{ seg: 'torso', t0: 0.9, t1: 1, w: 0.7 }],
+  shoulders: [{ seg: 'upper', t0: 0, t1: 0.32, w: 1 }],
+  biceps: [{ seg: 'upper', t0: 0.3, t1: 0.9, w: 0.7 }],
+  triceps: [{ seg: 'upper', t0: 0.25, t1: 0.9, band: 'outer' }],
+  forearms: [{ seg: 'fore', t0: 0.05, t1: 0.75, w: 0.75 }],
+  quadriceps: [{ seg: 'thigh', t0: 0.08, t1: 0.92, w: 0.8 }],
+  adductors: [{ seg: 'thigh', t0: 0.05, t1: 0.6, band: 'inner' }],
+  abductors: [{ seg: 'thigh', t0: 0, t1: 0.45, band: 'outer' }],
+  glutes: [{ seg: 'thigh', t0: 0, t1: 0.3, band: 'outer' }],
+  calves: [{ seg: 'shin', t0: 0.06, t1: 0.6, w: 0.8 }],
+}
+
+function FrontBody({ sk, primary, secondary }: { sk: Skeleton; primary: Muscle[]; secondary: Muscle[] }) {
+  const torso: Curve = straight(sk.pelvis, sk.neck)
+  // rot so wählen, dass „front“ immer zur Außenseite zeigt (links: +1, rechts: −1)
+  const sideRot = (i: number) => (i === 0 ? 1 : -1)
+
+  const overlays = (seg: Seg, cv: Curve, rotOuter: number) => {
+    const out: ReactNode[] = []
+    const draw = (list: Muscle[], fill: string, cls: string) => {
+      for (const m of list) {
+        for (const r of FRONT_REGIONS[m] ?? []) {
+          if (r.seg !== seg) continue
+          const prof = FRONT_PROF[seg]
+          const key = `${m}-${seg}-${r.band ?? 'full'}-${r.t0}`
+          if (r.band) {
+            out.push(<path key={key} d={musclePath(cv, prof, rotOuter, r.band === 'outer' ? 'front' : 'back', r.t0, r.t1, 0.45)} fill={fill} className={cls} />)
+          } else {
+            out.push(<path key={key} d={limbSlice(cv, prof, r.t0, r.t1, r.w ?? 0.8)} fill={fill} className={cls} />)
+          }
+        }
+      }
+    }
+    draw(secondary.filter((m) => !primary.includes(m)), 'url(#fgWarm)', 'fig-muscle')
+    draw(primary, 'url(#fgHot)', 'fig-muscle hot')
+    return out
+  }
+
+  const part = (seg: Exclude<Seg, 'torso'>, cv: Curve, i: number, key: string) => (
+    <g key={key}>
+      <path d={limbPath(cv, FRONT_PROF[seg], sideRot(i))} fill="url(#fgSkin)" className="fig-skin" />
+      <path d={musclePath(cv, FRONT_PROF[seg], sideRot(i), 'front', 0.04, 0.96, 0.4)} className="fig-shade" />
+      {overlays(seg, cv, sideRot(i))}
+    </g>
+  )
+
+  const c = sk.head
+  return (
+    <>
+      {[0, 1].map((i) => (
+        <g key={'leg' + i}>
+          {part('thigh', straight(sk.legs[i].hip, sk.legs[i].knee), i, 't' + i)}
+          {part('shin', straight(sk.legs[i].knee, sk.legs[i].ankle), i, 's' + i)}
+          <ellipse cx={(sk.legs[i].ankle[0] + sk.legs[i].toe[0]) / 2} cy={sk.legs[i].ankle[1] + 2} rx={6} ry={3.4} fill="url(#fgSkin)" />
+        </g>
+      ))}
+      <g>
+        <path d={limbPath(torso, FRONT_PROF.torso, 1)} fill="url(#fgSkin)" className="fig-skin" />
+        <path d={limbSlice(torso, FRONT_PROF.torso, 0.05, 0.95, 0.35)} className="fig-shine" />
+        {overlays('torso', torso, 1)}
+      </g>
+      <path d={limbPath(straight(sk.neck, [sk.neck[0], sk.neck[1] - 8]), NECK, 1)} fill="url(#fgSkin)" className="fig-skin" />
+      <ellipse cx={c[0]} cy={c[1]} rx={9} ry={10.6} fill="url(#fgSkin)" />
+      <ellipse cx={c[0] - 2} cy={c[1] - 3} rx={4.5} ry={5} fill="url(#fgHeadLight)" />
+      {[0, 1].map((i) => (
+        <g key={'arm' + i}>
+          {part('upper', straight(sk.arms[i].shoulder, sk.arms[i].elbow), i, 'u' + i)}
+          {part('fore', straight(sk.arms[i].elbow, sk.arms[i].hand), i, 'f' + i)}
+          <circle cx={sk.arms[i].hand[0]} cy={sk.arms[i].hand[1]} r={3.2} fill="url(#fgSkin)" />
+        </g>
+      ))}
+    </>
+  )
+}
+
+/** Fläche über die ganze Breite eines Segments (Anteil w der Breite), z. B. Brust oder Bauch von vorne */
+function limbSlice(cv: Curve, prof: Profile, t0: number, t1: number, w: number): string {
+  const scaled: Profile = prof.map(([t, a, b]) => [t, a * w, b * w])
+  const sub = (t: number) => t0 + (t1 - t0) * t
+  // Nur den Abschnitt t0..t1 nutzen: Kurve auf diesen Bereich kürzen
+  const p0 = at(cv, sub(0)).p
+  const p1 = at(cv, sub(1)).p
+  const shifted: Profile = scaled.map(([t, a, b]) => [Math.min(1, Math.max(0, (t - t0) / (t1 - t0 || 1))), a, b])
+  return limbPath(straight(p0, p1), shifted, 1)
 }

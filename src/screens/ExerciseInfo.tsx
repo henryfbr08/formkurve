@@ -1,7 +1,5 @@
-import { useState } from 'react'
 import Model, { type IExerciseData, type Muscle as BodyMuscle } from 'react-body-highlighter'
 import { EXERCISE_INFO, type Muscle } from '../data/exerciseInfo'
-import { EXERCISE_VIDEOS } from '../data/exerciseVideos'
 import { PATTERNS } from '../data/poses'
 import FigureAnimation from './FigureAnimation'
 
@@ -51,10 +49,7 @@ const toBody = (ms: Muscle[]) => [...new Set(ms.flatMap((m) => BODY[m] ?? []))]
 /** Ausführung, Muskeln und Bewegungsablauf einer Übung */
 export default function ExerciseInfo({ name, onClose }: { name: string; onClose: () => void }) {
   const info = EXERCISE_INFO[name]
-  const video = EXERCISE_VIDEOS[name]
   const pattern = PATTERNS[name]
-  const [videoFailed, setVideoFailed] = useState(false)
-  const [videoReady, setVideoReady] = useState(false)
 
   const primary = info ? toBody(info.primary) : []
   const secondary = info ? toBody(info.secondary).filter((m) => !primary.includes(m)) : []
@@ -62,7 +57,6 @@ export default function ExerciseInfo({ name, onClose }: { name: string; onClose:
     { name: 'Arbeitet mit', muscles: secondary, frequency: 1 },
     { name: 'Hauptmuskel', muscles: primary, frequency: 2 },
   ]
-  const showVideo = video && !videoFailed
 
   return (
     <div className="overlay" onClick={onClose}>
@@ -79,39 +73,12 @@ export default function ExerciseInfo({ name, onClose }: { name: string; onClose:
           <p className="muted">Für diese Übung gibt es noch keine Beschreibung.</p>
         ) : (
           <>
-            {showVideo && (
-              <div className={`ex-video ${videoReady ? 'ready' : ''}`}>
-                <video
-                  src={video.src}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                  onCanPlay={() => setVideoReady(true)}
-                  onError={() => setVideoFailed(true)}
-                  onClick={(e) => {
-                    const v = e.currentTarget
-                    if (v.paused) v.play()
-                    else v.pause()
-                  }}
-                />
-                {!videoReady && <span className="ex-video-load">Video lädt …</span>}
-              </div>
-            )}
-            {showVideo && (
-              <p className="hint small">
-                {video.exact ? 'Video' : 'Video einer ähnlichen Variante'}: {video.author}, wger.de, Lizenz CC BY-SA 4.0. Tippen hält an. Ca. {video.mb} MB, im WLAN
-                öffnen spart Daten.
-              </p>
-            )}
-
-            {!showVideo && pattern && (
+            {pattern && (
               <>
                 <div className="ex-figure">
                   <FigureAnimation pattern={pattern} primary={info.primary} secondary={info.secondary} />
                 </div>
-                <p className="hint small">Animierte Figur: Rot leuchtet der Hauptmuskel, orange die mitarbeitenden Muskeln. Tippen hält an.</p>
+                <p className="hint small">Rot leuchtet der Hauptmuskel, orange die mitarbeitenden Muskeln. Tippen hält an.</p>
               </>
             )}
 

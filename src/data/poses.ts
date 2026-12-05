@@ -67,14 +67,15 @@ const sidePlank: Pattern = {
   ],
 }
 
-const invA = line([40, 170], [168, 158])
-const invB = line([40, 170], [160, 118])
+// Rudern am Körper: Brust zur Stange, Ellbogen gehen nach außen und Richtung Boden (nicht nach oben)
+const invA = line([50, 170], [178, 156])
+const invB = line([50, 170], [168, 112])
 const invertedRow: Pattern = {
   supine: true,
-  props: [floor, { t: 'bar', x1: 140, x2: 210, y: 102 }, { t: 'line', x1: 200, y1: 102, x2: 200, y2: F, w: 4 }],
+  props: [floor, { t: 'bar', x1: 130, x2: 215, y: 102 }, { t: 'line', x1: 206, y1: 102, x2: 206, y2: F, w: 4 }],
   poses: [
-    { ...invA, hands: [[168, 102], [172, 102]], feet: [[40, 170], [44, 170]], toe: [-70, -70], elbow: [1, 1] },
-    { ...invB, hands: [[168, 102], [172, 102]], feet: [[40, 170], [44, 170]], toe: [-70, -70], elbow: [1, 1], head: -10 },
+    { ...invA, hands: [[160, 102], [164, 102]], feet: [[50, 170], [54, 170]], toe: [-70, -70], elbow: [-1, -1] },
+    { ...invB, hands: [[160, 102], [164, 102]], feet: [[50, 170], [54, 170]], toe: [-70, -70], elbow: [-1, -1], head: -6 },
   ],
 }
 
@@ -407,6 +408,343 @@ const deadHang: Pattern = {
   ],
 }
 
+/* ---------- Gym-Übungen (statt Videos) ---------- */
+
+const seat = { t: 'box' as const, x: 76, y: 122, w: 58, h: 54, r: 6 }
+const backrest = { t: 'box' as const, x: 70, y: 52, w: 12, h: 74, r: 4 }
+
+const withDb = (p: Pattern): Pattern => ({ ...p, props: [...(p.props ?? []), { t: 'dumbbell' }] })
+const withBar = (p: Pattern): Pattern => ({ ...p, props: [...(p.props ?? []).filter((x) => x.t !== 'barbell'), { t: 'barbell' }] })
+const withSmall = (p: Pattern): Pattern => ({ ...p, props: [...(p.props ?? []).filter((x) => x.t !== 'barbell' && x.t !== 'dumbbell'), { t: 'smallbar' }] })
+
+const benchDb: Pattern = { ...benchPress, props: [floor, bench, { t: 'line', x1: 80, y1: 138, x2: 80, y2: F, w: 5 }, { t: 'line', x1: 188, y1: 138, x2: 188, y2: F, w: 5 }, { t: 'dumbbell' }] }
+const benchSmith: Pattern = {
+  ...benchPress,
+  props: [...(benchPress.props ?? []), { t: 'line', x1: 160, y1: 10, x2: 160, y2: F, w: 3 }],
+}
+
+const inclinePress: Pattern = {
+  supine: true,
+  props: [floor, { t: 'line', x1: 84, y1: 132, x2: 146, y2: 74, w: 9 }, { t: 'line', x1: 104, y1: 132, x2: 104, y2: F, w: 5 }, { t: 'dumbbell' }],
+  poses: [
+    { pelvis: [100, 128], torso: -42, hands: [[150, 36], [154, 36]], feet: [[64, 174], [68, 174]], elbow: [-1, -1], knee: [1, 1] },
+    { pelvis: [100, 128], torso: -42, hands: [[142, 88], [146, 88]], feet: [[64, 174], [68, 174]], elbow: [-1, -1], knee: [1, 1] },
+  ],
+}
+
+const chestPress: Pattern = {
+  props: [floor, seat, backrest, { t: 'grip' }],
+  poses: [
+    { pelvis: [104, 120], torso: -95, hands: [[124, 76], [128, 76]], feet: [[150, 174], [154, 174]] },
+    { pelvis: [104, 120], torso: -95, hands: [[158, 74], [162, 74]], feet: [[150, 174], [154, 174]] },
+  ],
+}
+
+const fly: Pattern = {
+  view: 'front',
+  props: [floor, { t: 'grip' }],
+  poses: [
+    { pelvis: [130, 96], torso: -90, hands: [[66, 54], [194, 54]], feet: [[120, 174], [140, 174]], elbow: [-1, 1] },
+    { pelvis: [130, 96], torso: -90, hands: [[124, 66], [136, 66]], feet: [[120, 174], [140, 174]], elbow: [1, -1] },
+  ],
+}
+
+const dips: Pattern = {
+  props: [floor, { t: 'bar', x1: 116, x2: 156, y: 98 }, { t: 'line', x1: 152, y1: 98, x2: 152, y2: F, w: 4 }],
+  poses: [
+    { pelvis: [130, 92], torso: -88, hands: [[134, 98], [138, 98]], feet: [[116, 150], [120, 150]], toe: [60, 60] },
+    { pelvis: [124, 118], torso: -74, head: 8, hands: [[134, 98], [138, 98]], feet: [[108, 172], [112, 172]], toe: [60, 60] },
+  ],
+}
+
+const pullup: Pattern = {
+  props: [{ t: 'bar', x1: 100, x2: 180, y: 10 }],
+  poses: [
+    { pelvis: [136, 118], torso: -90, hands: [[138, 10], [142, 10]], feet: [[126, 184], [130, 184]], toe: [70, 70] },
+    { pelvis: [128, 78], torso: -86, head: -8, hands: [[140, 10], [144, 10]], feet: [[116, 146], [120, 146]], toe: [70, 70] },
+  ],
+}
+
+const latPulldown: Pattern = {
+  props: [floor, { t: 'box', x: 84, y: 126, w: 56, h: 50, r: 6 }, { t: 'box', x: 132, y: 108, w: 18, h: 8, r: 3 }, { t: 'cable', x: 118, y: 0 }, { t: 'smallbar' }],
+  poses: [
+    { pelvis: [112, 124], torso: -96, hands: [[116, 16], [120, 16]], feet: [[150, 174], [154, 174]] },
+    { pelvis: [112, 124], torso: -102, head: -8, hands: [[124, 74], [128, 74]], feet: [[150, 174], [154, 174]] },
+  ],
+}
+
+const seatedRow: Pattern = {
+  props: [floor, { t: 'box', x: 68, y: 150, w: 70, h: 26, r: 4 }, { t: 'box', x: 174, y: 132, w: 10, h: 44, r: 3 }, { t: 'cable', x: 250, y: 140 }, { t: 'grip' }],
+  poses: [
+    { pelvis: [100, 146], torso: -80, hands: [[156, 112], [160, 112]], feet: [[172, 154], [172, 160]] },
+    { pelvis: [100, 146], torso: -94, hands: [[118, 120], [122, 120]], feet: [[172, 154], [172, 160]] },
+  ],
+}
+
+const machineRow: Pattern = {
+  props: [floor, seat, { t: 'box', x: 134, y: 72, w: 10, h: 54, r: 3 }, { t: 'grip' }],
+  poses: [
+    { pelvis: [104, 120], torso: -85, hands: [[162, 88], [166, 88]], feet: [[150, 174], [154, 174]] },
+    { pelvis: [104, 120], torso: -88, hands: [[120, 98], [124, 98]], feet: [[150, 174], [154, 174]] },
+  ],
+}
+
+const oneArmRow: Pattern = {
+  props: [floor, { t: 'box', x: 70, y: 132, w: 120, h: 10, r: 3 }, { t: 'line', x1: 86, y1: 142, x2: 86, y2: F, w: 5 }, { t: 'line', x1: 174, y1: 142, x2: 174, y2: F, w: 5 }, { t: 'dumbbell1' }],
+  poses: [
+    { pelvis: [114, 106], torso: -8, hands: [[168, 156], [176, 130]], feet: [[110, 174], [80, 128]], toe: [0, 180] },
+    { pelvis: [114, 106], torso: -10, hands: [[146, 112], [176, 130]], feet: [[110, 174], [80, 128]], toe: [0, 180] },
+  ],
+}
+
+const straightArm: Pattern = {
+  props: [floor, { t: 'cable', x: 236, y: 0 }, { t: 'smallbar' }],
+  poses: [
+    { pelvis: [118, 98], torso: -72, hands: [[180, 22], [184, 22]], feet: [[122, 174], [130, 174]] },
+    { pelvis: [118, 98], torso: -76, hands: [[146, 108], [150, 108]], feet: [[122, 174], [130, 174]] },
+  ],
+}
+
+const deadlift: Pattern = {
+  props: [floor, { t: 'barbell' }],
+  period: 3,
+  poses: [
+    { pelvis: [104, 132], torso: -36, hands: [[148, 160], [152, 160]], feet: [[136, 174], [140, 174]] },
+    { pelvis: [128, 96], torso: -90, hands: [[134, 100], [138, 100]], feet: [[136, 174], [140, 174]] },
+  ],
+}
+
+const rdl: Pattern = {
+  props: [floor, { t: 'barbell' }],
+  period: 3,
+  poses: [
+    { pelvis: [126, 96], torso: -90, hands: [[132, 100], [136, 100]], feet: [[130, 174], [134, 174]] },
+    { pelvis: [106, 102], torso: -16, hands: [[156, 140], [160, 140]], feet: [[130, 174], [134, 174]] },
+  ],
+}
+
+const shoulderPress: Pattern = {
+  props: [floor, seat, backrest, { t: 'grip' }],
+  poses: [
+    { pelvis: [106, 120], torso: -92, hands: [[118, 60], [122, 60]], feet: [[150, 174], [154, 174]] },
+    { pelvis: [106, 120], torso: -92, hands: [[112, 12], [116, 12]], feet: [[150, 174], [154, 174]] },
+  ],
+}
+
+const lateralRaise: Pattern = {
+  view: 'front',
+  props: [floor, { t: 'dumbbell' }],
+  poses: [
+    { pelvis: [130, 96], torso: -90, hands: [[110, 100], [150, 100]], feet: [[120, 174], [140, 174]] },
+    { pelvis: [130, 96], torso: -90, hands: [[62, 56], [198, 56]], feet: [[120, 174], [140, 174]] },
+  ],
+}
+
+const reverseFly: Pattern = {
+  view: 'front',
+  props: [floor, { t: 'grip' }],
+  poses: [
+    { pelvis: [130, 96], torso: -90, hands: [[122, 60], [138, 60]], feet: [[120, 174], [140, 174]], elbow: [1, -1] },
+    { pelvis: [130, 96], torso: -90, hands: [[60, 52], [200, 52]], feet: [[120, 174], [140, 174]], elbow: [1, -1] },
+  ],
+}
+
+const facePull: Pattern = {
+  props: [floor, { t: 'cable', x: 250, y: 46 }, { t: 'grip' }],
+  poses: [
+    { pelvis: [124, 96], torso: -86, hands: [[184, 48], [188, 48]], feet: [[118, 174], [140, 174]] },
+    { pelvis: [122, 96], torso: -92, head: -4, hands: [[140, 34], [144, 34]], feet: [[118, 174], [140, 174]], elbow: [-1, -1] },
+  ],
+}
+
+const curl: Pattern = {
+  props: [floor, { t: 'dumbbell' }],
+  poses: [
+    { pelvis: [128, 96], torso: -90, hands: [[134, 100], [138, 100]], feet: [[126, 174], [134, 174]] },
+    { pelvis: [128, 96], torso: -90, hands: [[140, 52], [144, 52]], feet: [[126, 174], [134, 174]] },
+  ],
+}
+const curlCable: Pattern = { ...curl, props: [floor, { t: 'cable', x: 150, y: 176 }, { t: 'smallbar' }] }
+
+const preacher: Pattern = {
+  props: [floor, { t: 'box', x: 76, y: 124, w: 50, h: 52, r: 6 }, { t: 'line', x1: 124, y1: 92, x2: 152, y2: 124, w: 10 }, { t: 'smallbar' }],
+  poses: [
+    { pelvis: [104, 122], torso: -80, hands: [[162, 126], [164, 126]], feet: [[146, 174], [150, 174]] },
+    { pelvis: [104, 122], torso: -80, hands: [[136, 74], [138, 74]], feet: [[146, 174], [150, 174]] },
+  ],
+}
+
+const pushdown: Pattern = {
+  props: [floor, { t: 'cable', x: 176, y: 0 }, { t: 'smallbar' }],
+  poses: [
+    { pelvis: [126, 96], torso: -86, hands: [[148, 72], [150, 72]], feet: [[122, 174], [132, 174]] },
+    { pelvis: [126, 96], torso: -86, hands: [[146, 104], [148, 104]], feet: [[122, 174], [132, 174]] },
+  ],
+}
+
+const overheadExt: Pattern = {
+  props: [floor, { t: 'cable', x: 20, y: 30 }, { t: 'grip' }],
+  poses: [
+    { pelvis: [118, 98], torso: -68, hands: [[124, 40], [128, 40]], feet: [[106, 174], [160, 174]], elbow: [1, 1] },
+    { pelvis: [118, 98], torso: -68, hands: [[186, 8], [190, 8]], feet: [[106, 174], [160, 174]] },
+  ],
+}
+
+const skullcrusher: Pattern = {
+  supine: true,
+  props: [floor, bench, { t: 'line', x1: 80, y1: 138, x2: 80, y2: F, w: 5 }, { t: 'line', x1: 188, y1: 138, x2: 188, y2: F, w: 5 }, { t: 'smallbar' }],
+  poses: [
+    { pelvis: [100, 122], torso: 0, hands: [[152, 66], [156, 66]], feet: [[62, 174], [66, 174]], elbow: [-1, -1], knee: [1, 1] },
+    { pelvis: [100, 122], torso: 0, hands: [[170, 104], [174, 104]], feet: [[62, 174], [66, 174]], elbow: [-1, -1], knee: [1, 1] },
+  ],
+}
+
+const squat: Pattern = {
+  props: [floor, { t: 'barbell' }],
+  period: 2.8,
+  poses: [
+    { pelvis: [128, 96], torso: -90, hands: [[122, 46], [126, 46]], feet: [[132, 174], [138, 174]], elbow: [1, 1] },
+    { pelvis: [110, 134], torso: -58, hands: [[132, 90], [136, 90]], feet: [[132, 174], [138, 174]], elbow: [1, 1] },
+  ],
+}
+
+const hackSquat: Pattern = {
+  props: [floor, { t: 'line', x1: 77, y1: 6, x2: 106, y2: 172, w: 10 }, { t: 'box', x: 128, y: 166, w: 56, h: 10, r: 3 }],
+  period: 2.8,
+  poses: [
+    { pelvis: [104, 92], torso: -100, hands: [[100, 42], [104, 42]], feet: [[152, 166], [156, 166]] },
+    { pelvis: [112, 134], torso: -100, hands: [[108, 84], [112, 84]], feet: [[152, 166], [156, 166]] },
+  ],
+}
+
+const legPress: Pattern = {
+  supine: true,
+  props: [floor, { t: 'line', x1: 40, y1: 104, x2: 102, y2: 150, w: 10 }, { t: 'footplate', angle: 45 }],
+  period: 2.8,
+  poses: [
+    { pelvis: [96, 146], torso: -150, hands: [[100, 154], [104, 154]], feet: [[154, 106], [158, 106]], knee: [1, 1], toe: [-45, -45] },
+    { pelvis: [96, 146], torso: -150, hands: [[100, 154], [104, 154]], feet: [[190, 72], [194, 72]], knee: [1, 1], toe: [-45, -45] },
+  ],
+}
+
+const bulgarian: Pattern = {
+  props: [floor, { t: 'box', x: 36, y: 132, w: 46, h: 44, r: 5 }, { t: 'dumbbell' }],
+  poses: [
+    { pelvis: [122, 100], torso: -88, hands: [[124, 104], [128, 104]], feet: [[156, 174], [68, 130]], toe: [0, 180], knee: [-1, 1] },
+    { pelvis: [112, 134], torso: -80, hands: [[114, 138], [118, 138]], feet: [[156, 174], [68, 130]], toe: [0, 180], knee: [-1, 1] },
+  ],
+}
+
+const lunge: Pattern = {
+  props: [floor, { t: 'dumbbell' }],
+  period: 3,
+  poses: [
+    { pelvis: [124, 96], torso: -90, hands: [[126, 100], [130, 100]], feet: [[126, 174], [130, 174]] },
+    { pelvis: [126, 134], torso: -88, hands: [[128, 138], [132, 138]], feet: [[176, 174], [84, 170]], toe: [0, 30], knee: [-1, 1] },
+  ],
+}
+
+const legCurlLying: Pattern = {
+  props: [floor, { t: 'box', x: 36, y: 122, w: 158, h: 10, r: 3 }, { t: 'line', x1: 60, y1: 132, x2: 60, y2: F, w: 5 }, { t: 'line', x1: 170, y1: 132, x2: 170, y2: F, w: 5 }],
+  poses: [
+    { pelvis: [110, 112], torso: -2, hands: [[182, 126], [186, 126]], feet: [[34, 114], [36, 114]], toe: [180, 180], knee: [-1, -1] },
+    { pelvis: [110, 112], torso: -2, hands: [[182, 126], [186, 126]], feet: [[68, 72], [70, 72]], toe: [-100, -100], knee: [-1, -1] },
+  ],
+}
+
+const legCurlSeated: Pattern = {
+  props: [floor, seat, backrest],
+  poses: [
+    { pelvis: [104, 120], torso: -96, hands: [[112, 126], [116, 126]], feet: [[180, 114], [184, 114]] },
+    { pelvis: [104, 120], torso: -96, hands: [[112, 126], [116, 126]], feet: [[132, 160], [136, 160]] },
+  ],
+}
+
+const seatedCalf: Pattern = {
+  props: [floor, { t: 'box', x: 70, y: 126, w: 50, h: 50, r: 6 }, { t: 'box', x: 134, y: 166, w: 30, h: 10, r: 2 }, { t: 'line', x1: 126, y1: 110, x2: 166, y2: 110, w: 8 }],
+  poses: [
+    { pelvis: [100, 124], torso: -90, hands: [[128, 112], [132, 112]], feet: [[142, 168], [146, 168]], toe: [-22, -22] },
+    { pelvis: [100, 124], torso: -90, hands: [[128, 106], [132, 106]], feet: [[142, 158], [146, 158]], toe: [55, 55] },
+  ],
+}
+
+const hipThrust: Pattern = {
+  supine: true,
+  props: [floor, { t: 'box', x: 150, y: 140, w: 74, h: 36, r: 5 }, { t: 'barbell' }],
+  poses: [
+    { pelvis: [116, 166], torso: -28, hands: [[120, 156], [124, 156]], feet: [[78, 174], [82, 174]], knee: [1, 1], toe: [180, 180] },
+    { pelvis: [110, 136], torso: 4, hands: [[114, 128], [118, 128]], feet: [[78, 174], [82, 174]], knee: [1, 1], toe: [180, 180] },
+  ],
+}
+
+const abductor: Pattern = {
+  view: 'front',
+  props: [floor, { t: 'box', x: 100, y: 112, w: 60, h: 64, r: 6 }],
+  poses: [
+    { pelvis: [130, 110], torso: -90, hands: [[112, 120], [148, 120]], feet: [[122, 172], [138, 172]], knee: [-1, 1] },
+    { pelvis: [130, 110], torso: -90, hands: [[112, 120], [148, 120]], feet: [[94, 170], [166, 170]], knee: [-1, 1] },
+  ],
+}
+const adductor: Pattern = { ...abductor, poses: [abductor.poses[1], abductor.poses[0]] }
+
+export const GYM_PATTERNS: Record<string, Pattern> = {
+  'Bankdrücken (Langhantel)': benchPress,
+  'Bankdrücken (Kurzhanteln)': benchDb,
+  'Bankdrücken an der Multipresse': benchSmith,
+  'Enges Bankdrücken': benchPress,
+  'Schrägbankdrücken (Kurzhanteln)': inclinePress,
+  'Schrägbankdrücken an der Multipresse': withBar(inclinePress),
+  Brustpresse: chestPress,
+  Butterfly: fly,
+  'Cable Flys': fly,
+  Dips: dips,
+  Klimmzüge: pullup,
+  'Chin-ups (Untergriff)': pullup,
+  'Latzug (breit zur Brust)': latPulldown,
+  'Latzug (breiter Griff, enge Ausführung)': latPulldown,
+  'Latzug (enger Griff)': latPulldown,
+  'Rudern (sitzend, Rudergriff)': seatedRow,
+  'Rudern an der Maschine': machineRow,
+  'T-Bar Rudern (breiter Griff)': bentRow,
+  Langhantelrudern: bentRow,
+  'Kurzhantelrudern (einarmig)': oneArmRow,
+  'Überzüge am Kabel': straightArm,
+  Kreuzheben: deadlift,
+  'Rumänisches Kreuzheben': rdl,
+  Schulterpresse: shoulderPress,
+  'Schulterdrücken (Kurzhanteln)': withDb({ ...shoulderPress, props: [floor, seat, backrest] }),
+  'Seitheben (Kurzhanteln)': lateralRaise,
+  'Seitheben (Maschine)': { ...lateralRaise, props: [floor, { t: 'grip' }] },
+  'Seitheben am Kabel': { ...lateralRaise, props: [floor, { t: 'grip' }] },
+  'Butterfly reverse': reverseFly,
+  'Face Pulls': facePull,
+  'Kurzhantel-Curls': curl,
+  'Hammer-Curls (sitzend, Kurzhanteln)': curl,
+  'SZ-Curls': withSmall(curl),
+  'Curls am Kabel': curlCable,
+  'Preacher Curls': preacher,
+  Bizepsmaschine: { ...preacher, props: [...(preacher.props ?? []).filter((p) => p.t !== 'smallbar'), { t: 'grip' }] },
+  'Schrägbank-Curls': inclineCurl,
+  'Trizepsdrücken am Kabelzug (gerade Stange)': pushdown,
+  'Trizepsdrücken am Kabelzug (Seil)': { ...pushdown, props: [floor, { t: 'cable', x: 176, y: 0 }, { t: 'grip' }] },
+  'Trizepsdrücken am Kabelzug (einarmig)': { ...pushdown, props: [floor, { t: 'cable', x: 176, y: 0 }, { t: 'grip' }] },
+  'Trizepsdrücken am Kabelzug (Seil, überkopf)': overheadExt,
+  'French Press (SZ-Stange)': skullcrusher,
+  Kniebeuge: squat,
+  'Beinpresse 45°': legPress,
+  'Hackenschmidt-Kniebeuge': hackSquat,
+  'Bulgarian Split Squat': bulgarian,
+  Ausfallschritte: lunge,
+  Beinbeuger: legCurlLying,
+  'Beinbeuger (sitzend)': legCurlSeated,
+  'Wadenheben (stehend)': calfRaise,
+  'Wadenheben (sitzend)': seatedCalf,
+  'Einbeiniges Wadenheben': calfRaise,
+  Abduktorenmaschine: abductor,
+  Adduktorenmaschine: adductor,
+  'Hip Thrust': hipThrust,
+}
+
 export const PATTERNS: Record<string, Pattern> = {
   'Trizepsdrücken (TRX-Band)': trx,
   Liegestütz: pushup,
@@ -448,7 +786,5 @@ export const PATTERNS: Record<string, Pattern> = {
   'Brustdehnung im Türrahmen': doorChest,
   'Hängen an der Klimmzugstange': deadHang,
   'Tibialis-Heben an der Wand': tibRaise,
-  'Enges Bankdrücken (Figur)': benchPress,
-  'Schrägbank-Curls (Figur)': inclineCurl,
-  'T-Bar (Figur)': bentRow,
+  ...GYM_PATTERNS,
 }

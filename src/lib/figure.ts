@@ -31,6 +31,14 @@ export type Prop =
   | { t: 'dumbbell' }
   | { t: 'barbell' }
   | { t: 'wheel' }
+  /** Kurzhantel nur in der vorderen Hand */
+  | { t: 'dumbbell1' }
+  /** kurze Stange (SZ, Kabelgriff) an den Händen */
+  | { t: 'smallbar' }
+  /** Griffe einer Maschine an den Händen */
+  | { t: 'grip' }
+  /** Fußplatte (Beinpresse), wandert mit den Füßen; Winkel der Platte in Grad */
+  | { t: 'footplate'; angle: number }
   /** Seil/Kabel von den Händen zu einem festen Punkt */
   | { t: 'cable'; x: number; y: number }
 
@@ -43,6 +51,8 @@ export interface Pattern {
   hold?: boolean
   /** Rückenlage: Brust zeigt nach oben */
   supine?: boolean
+  /** Ansicht: Seite (Standard) oder von vorne (für seitliche Armbewegungen) */
+  view?: 'side' | 'front'
 }
 
 export const L = { torso: 52, neck: 13, headR: 10, upper: 30, fore: 28, thigh: 40, shin: 38, foot: 13 }
@@ -74,7 +84,8 @@ export interface Skeleton {
   legs: { hip: Pt; knee: Pt; ankle: Pt; toe: Pt }[]
 }
 
-export function solve(p: Pose): Skeleton {
+export function solve(p: Pose, view: 'side' | 'front' = 'side'): Skeleton {
+  if (view === 'front') return solveFront(p)
   const neck = add(p.pelvis, L.torso, p.torso)
   const midStraight: Pt = [(p.pelvis[0] + neck[0]) / 2, (p.pelvis[1] + neck[1]) / 2]
   const mid = add(midStraight, p.arch ?? 0, p.torso - 90)
@@ -86,6 +97,30 @@ export function solve(p: Pose): Skeleton {
   const legs = [0, 1].map((i) => {
     const [knee, ankle] = ik(p.pelvis, p.feet[i], L.thigh, L.shin, p.knee?.[i] ?? -1)
     return { hip: p.pelvis, knee, ankle, toe: add(ankle, L.foot, p.toe?.[i] ?? 0) }
+  })
+  return { pelvis: p.pelvis, neck, mid, head, arms, legs }
+}
+
+/** Frontansicht: Schultern und Hüften links/rechts versetzt, Arme/Beine spiegelbildlich (Index 0 = links im Bild) */
+function solveFront(p: Pose): Skeleton {
+  const neck = add(p.pelvis, L.torso, p.torso)
+  const mid: Pt = [(p.pelvis[0] + neck[0]) / 2, (p.pelvis[1] + neck[1]) / 2]
+  const head = add(neck, L.neck, p.torso + (p.head ?? 0))
+  const sh: [Pt, Pt] = [
+    [neck[0] - 14, neck[1] + 5],
+    [neck[0] + 14, neck[1] + 5],
+  ]
+  const hp: [Pt, Pt] = [
+    [p.pelvis[0] - 8.5, p.pelvis[1]],
+    [p.pelvis[0] + 8.5, p.pelvis[1]],
+  ]
+  const arms = [0, 1].map((i) => {
+    const [elbow, hand] = ik(sh[i], p.hands[i], L.upper, L.fore, p.elbow?.[i] ?? (i === 0 ? 1 : -1))
+    return { shoulder: sh[i], elbow, hand }
+  })
+  const legs = [0, 1].map((i) => {
+    const [knee, ankle] = ik(hp[i], p.feet[i], L.thigh, L.shin, p.knee?.[i] ?? (i === 0 ? 1 : -1))
+    return { hip: hp[i], knee, ankle, toe: add(ankle, 7, p.toe?.[i] ?? (i === 0 ? 180 : 0)) }
   })
   return { pelvis: p.pelvis, neck, mid, head, arms, legs }
 }
